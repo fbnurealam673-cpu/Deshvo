@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+}
+
+model Setting {
+  key   String @id
+  value String @db.Text
+}
+
+model Category {
+  id         Int       @id @default(autoincrement())
+  name       String
+  slug       String    @unique
+  image      String?
+  imageAlt   String?
+  focusKeyword String?
+  secondaryKeywords String? @db.Text
+  metaTitle  String?
+  metaDescription String? @db.Text
+  sortOrder  Int       @default(0)
+  active     Boolean   @default(true)
+  showOnHome Boolean   @default(true)
+  inMenu     Boolean   @default(true)
+  inNav      Boolean   @default(false)
+  products   Product[]
+  parentId   Int?
+  parent     Category?  @relation("Sub", fields: [parentId], references: [id], onDelete: SetNull)
+  children   Category[] @relation("Sub")
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  name        String
+  slug        String    @unique
+  price       Int
+  oldPrice    Int?
+  brand       String?
+  options     String?
+  images      String?   @db.Text
+  imageAlt    String?
+  imageAlts   String?   @db.Text
+  focusKeyword String?
+  secondaryKeywords String? @db.Text
+  metaTitle   String?
+  metaDescription String? @db.Text
+  description String?   @db.Text
+  stock       Int       @default(100)
+  isTrending  Boolean   @default(false)
+  isFeatured  Boolean   @default(false)
+  active      Boolean   @default(true)
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+
+  @@index([categoryId])
+}
+
+model Banner {
+  id        Int     @id @default(autoincrement())
+  title     String?
+  subtitle  String?
+  buttonText String?
+  image     String  @db.Text
+  mobileImage String? @db.Text
+  imageAlt  String?
+  link      String?
+  showText  Boolean @default(false)
+  textPos   String?
+  textColor String?
+  overlay   String?
+  position  String  @default("hero")
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+}
+
+model Reel {
+  id        Int     @id @default(autoincrement())
+  title     String?
+  videoUrl  String  @db.Text
+  thumb     String? @db.Text
+  link      String?
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  orderNo       String      @unique
+  customerId    Int?
+  name          String
+  phone         String
+  address       String      @db.Text
+  note          String?     @db.Text
+  area          String
+  paymentMethod String
+  trxId         String?
+  status        String      @default("pending")
+  subtotal      Int
+  delivery      Int
+  total         Int
+  createdAt     DateTime    @default(now())
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int?
+  name      String
+  image     String? @db.Text
+  price     Int
+  qty       Int
+
+  @@index([orderId])
+}
+
+model Customer {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+// uploaded images/videos live in the database so uploads also work on Vercel (read-only disk)
+model Media {
+  id        String   @id
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+}
