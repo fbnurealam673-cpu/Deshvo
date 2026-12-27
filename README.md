@@ -1,9 +1,9 @@
-# Deshvo — Next.js + Tailwind + Prisma (MySQL)
+# Deshvo — Next.js + Tailwind + Prisma (PostgreSQL)
 
 Storefront + WordPress-style admin panel (/admin).
 
 ## Setup (VPS / cPanel Node.js)
-1. MySQL database + user বানান (cPanel → MySQL Databases).
+1. PostgreSQL database + user বানান (অথবা Neon / Supabase / Railway থেকে PostgreSQL নিন).
 2. `cp .env.example .env` → DATABASE_URL, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD ঠিক করুন.
 3. `npm install`
 4. `npx prisma db push`      (টেবিল তৈরি)

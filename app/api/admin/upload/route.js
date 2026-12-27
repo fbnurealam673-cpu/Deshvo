@@ -30,7 +30,7 @@ export async function POST(req) {
   try {
     await prisma.media.create({ data: { id, mime, data: buf } });
     // read it back so we never hand out a URL for a file that did not really save
-    const [row] = await prisma.$queryRawUnsafe('SELECT LENGTH(data) AS size FROM `Media` WHERE id = ?', id);
+    const [row] = await prisma.$queryRawUnsafe('SELECT octet_length(data) AS size FROM "Media" WHERE id = $1', id);
     if (!row || Number(row.size) !== buf.length) {
       await prisma.media.delete({ where: { id } }).catch(() => {});
       return NextResponse.json({ error: 'ছবি পুরোপুরি সেভ হয়নি (database সীমা)। ছোট ছবি দিয়ে আবার চেষ্টা করুন।' }, { status: 500 });
