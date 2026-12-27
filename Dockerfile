@@ -1,19 +1,19 @@
-# Stage 1: Install dependencies and build Next.js + Prisma Client
-FROM node:20-alpine AS builder
+# Stage 1: Install dependencies and build Next.js + Prisma Client with Bun
+FROM oven/bun:1-alpine AS builder
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat openssl
 
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
-RUN npm ci
+RUN bun install
 
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build
+RUN bun run build
 
-# Stage 2: Production runtime
-FROM node:20-alpine AS runner
+# Stage 2: Production runtime with Bun
+FROM oven/bun:1-alpine AS runner
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat openssl
@@ -26,7 +26,6 @@ RUN addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/package-lock.json ./package-lock.json
 COPY --from=builder /app/next.config.js ./next.config.js
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
@@ -38,4 +37,4 @@ RUN mkdir -p /app/uploads && chown nextjs:nodejs /app/uploads
 USER nextjs
 
 EXPOSE 3000
-CMD ["npm", "start"]
+CMD ["bun", "run", "start"]
