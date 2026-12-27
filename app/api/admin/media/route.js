@@ -12,7 +12,11 @@ export async function GET(req) {
   const type = new URL(req.url).searchParams.get('type'); // 'image' to hide videos
   try {
     const where = type === 'image' ? "WHERE mime LIKE 'image/%'" : '';
-    const rows = await prisma.$queryRawUnsafe(`SELECT id, mime, createdAt, LENGTH(data) AS size FROM \`Media\` ${where} ORDER BY createdAt DESC, id DESC LIMIT ${PAGE + 1} OFFSET ${(page - 1) * PAGE}`);
+    const rows = await prisma.$queryRawUnsafe(
+      `SELECT id, mime, "createdAt", octet_length(data) AS size FROM "Media" ${where} ORDER BY "createdAt" DESC, id DESC LIMIT $1 OFFSET $2`,
+      PAGE + 1,
+      (page - 1) * PAGE
+    );
     const more = rows.length > PAGE;
     const items = rows.slice(0, PAGE).map((r) => ({ id: r.id, url: '/uploads/' + r.id, mime: r.mime, size: Number(r.size), createdAt: r.createdAt }));
     return NextResponse.json({ items, more, page });

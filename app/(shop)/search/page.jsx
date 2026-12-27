@@ -11,7 +11,7 @@ export default async function SearchPage({ searchParams }) {
   let title = 'সব প্রোডাক্ট';
   if (filter === 'trending') { where.isTrending = true; title = 'ট্রেন্ডিং'; }
   else if (filter === 'featured') { where.isFeatured = true; title = 'ফিচার্ড প্রোডাক্ট'; }
-  if (q) { where.OR = [{ name: { contains: q } }, { brand: { contains: q } }]; title = `"${q}" এর ফলাফল`; }
+  if (q) { where.OR = [{ name: { contains: q, mode: 'insensitive' } }, { brand: { contains: q, mode: 'insensitive' } }]; title = `"${q}" এর ফলাফল`; }
   const products = await prisma.product.findMany({ where, orderBy: { id: 'desc' }, take: 80 });
   return (
     <div className="mx-auto max-w-7xl px-3 py-6 sm:px-4">
