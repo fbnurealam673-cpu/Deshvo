@@ -1,0 +1,44 @@
+services:
+  app:
+    image: ${DOCKER_IMAGE:-mdshadhinkn/artifact:deshvo-latest}
+    build:
+      context: .
+    container_name: deshvo
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3007}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://deshvo:${DB_PASSWORD:-deshvo}@db:5432/deshvo?schema=public}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@deshvo.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe123}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      SEED_DEMO: ${SEED_DEMO:-false}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://deshvo.com}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: deshvo
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-deshvo}
+      POSTGRES_DB: deshvo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deshvo -d deshvo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
+  uploads:
